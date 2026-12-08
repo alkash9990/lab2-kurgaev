@@ -1,89 +1,78 @@
 @echo off
 chcp 65001 > nul
-cd /d "%~dp0"
+setlocal EnableDelayedExpansion
 
-set "M1_RESULT=не запускался"
-set "M2_RESULT=не запускался"
-set "M3_RESULT=не запускался"
-
-:menu
-cls
 echo ========================================================
-echo   СИСТЕМА МОДЕЛИРОВАНИЯ ПРОЦЕССОВ РАЗРАБОТКИ ПО
-echo   Вариант 7: Выбор CI/CD системы (Python, 5 чел.)
+echo   МОДУЛЬ 3: СРАВНИТЕЛЬНЫЙ АНАЛИЗ CI/CD МЕТОДОМ WSM
 echo ========================================================
-echo.
-echo 1. Модуль выбора технологий (chapter1.bat)
-echo 2. Модуль инспекции кода (chapter2.bat)
-echo 3. Модуль сравнительного анализа WSM (chapter3.bat)
-echo 4. Запустить все модули последовательно
-echo 5. Выход (с сохранением отчёта)
-echo.
-set /p choice="Ваш выбор (1-5): "
-
-if "%choice%"=="1" (
-    cls
-    call chapter1.bat
-    goto menu
-)
-if "%choice%"=="2" (
-    cls
-    call chapter2.bat
-    goto menu
-)
-if "%choice%"=="3" (
-    cls
-    call chapter3.bat
-    goto menu
-)
-if "%choice%"=="4" (
-    cls
-    call chapter1.bat batch
-    cls
-    call chapter2.bat batch
-    cls
-    call chapter3.bat batch
-    goto save_report
-)
-if "%choice%"=="5" goto save_report
-goto menu
-
-:save_report
-cls
-echo ========================================================
-echo   ИТОГОВЫЙ ОТЧЁТ СИСТЕМЫ (ВАРИАНТ 7)
-echo ========================================================
-echo Дата и время запуска: %DATE% %TIME%
-echo.
-echo Модуль 1 (Рекомендация по CI/CD)        : %M1_RESULT%
-echo Модуль 2 (Уровень ревьюера)            : %M2_RESULT%
-echo Модуль 3 (Победитель анализа WSM)       : %M3_RESULT%
-echo ========================================================
+echo Кандидаты: GitLab CI, Jenkins, CircleCI
 echo.
 
-echo ======================================================== > report.txt
-echo   ИТОГОВЫЙ ОТЧЁТ СИСТЕМЫ МОДЕЛИРОВАНИЯ ПО (ВАРИАНТ 7) >> report.txt
-echo ======================================================== >> report.txt
-echo Дата и время формирования: %DATE% %TIME% >> report.txt
-echo Предметная область: Выбор CI/CD системы для Python-проекта (5 чел.) >> report.txt
-echo. >> report.txt
-echo 1. Модуль выбора технологий (chapter1.bat): >> report.txt
-echo    Рекомендованная технология: %M1_RESULT% >> report.txt
-echo. >> report.txt
-echo 2. Модуль инспекции кода (chapter2.bat): >> report.txt
-echo    Результат ревьюера: %M2_RESULT% >> report.txt
-echo. >> report.txt
-echo 3. Модуль сравнительного анализа WSM (chapter3.bat): >> report.txt
-echo    Победитель по матрице решений: %M3_RESULT% >> report.txt
-echo ======================================================== >> report.txt
+:input_weights
+echo Назначьте веса критериям (сумма должна быть строго равна 100):
+set /p w1="Вес критерия 1 (Скорость настройки и деплоя Python): "
+set /p w2="Вес критерия 2 (Простота поддержки без выделенного DevOps): "
+set /p w3="Вес критерия 3 (Гибкость и экосистема плагинов): "
+set /p w4="Вес критерия 4 (Стоимость владения для 5 разработчиков): "
 
-if exist report.txt (
-    echo [OK] Итоговый отчёт успешно сохранён в файл:
-    echo %~dp0report.txt
-) else (
-    echo [ОШИБКА] Не удалось создать файл report.txt. Проверьте права доступа к папке.
+set /a total_weight=w1+w2+w3+w4
+if %total_weight% neq 100 (
+    echo.
+    echo [ОШИБКА] Сумма весов равна %total_weight%, а должна быть 100! Повторите ввод.
+    echo.
+    goto input_weights
 )
+echo [OK] Сумма весов = 100.
 echo.
-pause
-if "%choice%"=="5" exit
-goto menu
+
+echo Оцените каждую CI/CD систему по шкале от 1 до 5:
+echo --- 1. GitLab CI ---
+set /p g_1="Скорость настройки и деплоя (1-5): "
+set /p g_2="Простота поддержки (1-5): "
+set /p g_3="Гибкость и плагины (1-5): "
+set /p g_4="Стоимость владения (1-5): "
+
+echo --- 2. Jenkins ---
+set /p j_1="Скорость настройки и деплоя (1-5): "
+set /p j_2="Простота поддержки (1-5): "
+set /p j_3="Гибкость и плагины (1-5): "
+set /p j_4="Стоимость владения (1-5): "
+
+echo --- 3. CircleCI ---
+set /p c_1="Скорость настройки и деплоя (1-5): "
+set /p c_2="Простота поддержки (1-5): "
+set /p c_3="Гибкость и плагины (1-5): "
+set /p c_4="Стоимость владения (1-5): "
+
+set /a score_g=g_1*w1 + g_2*w2 + g_3*w3 + g_4*w4
+set /a score_j=j_1*w1 + j_2*w2 + j_3*w3 + j_4*w4
+set /a score_c=c_1*w1 + c_2*w2 + c_3*w3 + c_4*w4
+
+echo.
+echo ====================================================================
+echo   МАТРИЦА РЕШЕНИЙ (WSM)
+echo ====================================================================
+echo Критерий                      ^| Вес ^| GitLab CI ^| Jenkins ^| CircleCI
+echo --------------------------------------------------------------------
+echo 1. Скорость деплоя Python     ^| %w1%  ^|     %g_1%     ^|    %j_1%    ^|    %c_1%
+echo 2. Простота поддержки         ^| %w2%  ^|     %g_2%     ^|    %j_2%    ^|    %c_2%
+echo 3. Гибкость и плагины         ^| %w3%  ^|     %g_3%     ^|    %j_3%    ^|    %c_3%
+echo 4. Стоимость владения (TCO)   ^| %w4%  ^|     %g_4%     ^|    %j_4%    ^|    %c_4%
+echo --------------------------------------------------------------------
+echo ИТОГОВЫЙ ВЗВЕШЕННЫЙ БАЛЛ      ^| 100 ^|    %score_g%    ^|   %score_j%   ^|   %score_c%
+echo ====================================================================
+
+set "winner=GitLab CI (%score_g% баллов)"
+if %score_j% gtr %score_g% if %score_j% gtr %score_c% (
+    set "winner=Jenkins (%score_j% баллов)"
+)
+if %score_c% gtr %score_g% if %score_c% gtr %score_j% (
+    set "winner=CircleCI (%score_c% баллов)"
+)
+
+echo.
+echo Победитель сравнительного анализа: %winner%
+echo.
+
+endlocal & set "M3_RESULT=%winner%"
+if "%~1"=="" pause
